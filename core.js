@@ -20,6 +20,9 @@
         if (j !== -1) counts[j]++;
       }
     }
+    // Spreadsheet selections are tab-separated even when the headers and
+    // displayed amounts contain unquoted commas (e.g. "Qty, units" / 1,000).
+    if (counts[1]) return '\t';
     return separators[counts.indexOf(Math.max(...counts))];
   }
 

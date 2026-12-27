@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
-<title>两版核对 · CSV 离线工具</title>
+<meta name="description" content="从 Excel、WPS 粘贴两张表或直接选择 CSV，按编号和日期核对增删、金额变化、重复行及缺失日期。可离线运行，文件在浏览器本地处理。">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#112f44">
+<meta property="og:title" content="CSV DiffKit · 两版表格哪里变了？">
+<meta property="og:description" content="粘贴 Excel 或 WPS 表格，按编号逐条对比，定位变更、漏行与重复。无需注册，可下载离线版。">
+<title>CSV DiffKit · Excel、WPS 与 CSV 两版表格差异核对</title>
 <style>
 *{box-sizing:border-box} [hidden]{display:none!important}
 :root{--ink:#162d3c;--muted:#536b78;--line:#dae3e7;--blue:#195ca4;--sky:#eef5fd;--amber:#96530c;--base:#f4f7fa}
@@ -16,20 +21,39 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
 .step{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.intro{margin-top:16px;font-size:14px}.options{margin-top:9px;gap:8px}.option{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border:1px solid var(--line);border-radius:7px;cursor:pointer;overflow-wrap:anywhere;font-size:14px;max-width:100%}.option:has(input:checked){background:var(--sky);border-color:#a9c9ee;color:#134b8b}input[type=checkbox]{accent-color:var(--blue);margin:0}.line{height:1px;background:var(--line);margin:17px 0}.settings{margin-top:12px}.settings summary{cursor:pointer;color:var(--blue);font-size:14px}select{max-width:100%}.hint{padding:11px 14px;background:#fff7e9;border-left:3px solid #d79e4a;margin-top:14px;color:#734716;border-radius:4px;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}.error{color:#9e3026;background:#fff2f1;border-color:#d37862}.cards{gap:0;margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:#f9fbfc}.card{padding:12px 18px;border-right:1px solid var(--line)}.card:last-child{border:0}.card b{display:block;font-size:27px;line-height:1.35}.card span{font-size:13px;color:var(--muted)}.card.key b{color:var(--blue)}.card.warn b{color:var(--amber)}#filters{gap:5px}#filters button{font-weight:500;border-color:transparent;padding:5px 10px;font-size:13px}#filters [aria-pressed=true]{background:var(--sky);color:var(--blue);font-weight:bold}.toolbar{margin:18px 0 10px}.search{border:1px solid #c8d5de;border-radius:7px;padding:7px 10px;font-size:14px;width:200px;max-width:100%}
 .scroll{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed;font-size:13px}th{text-align:left;background:#f2f6f9;color:#526876;font-size:12px}td,th{padding:11px 10px;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}td{border-top:1px solid #e8eef1}td:nth-last-child(-n+2){text-align:right;font-family:monospace}th:nth-last-child(-n+2){text-align:right}tr:hover td{background:#f8fbfe}.pill{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9eff5;color:#385674;font-size:12px}.change{color:var(--blue);background:var(--sky)}.issue{color:#814a0b;background:#fff1dc}.insert{color:#685199;background:#f2edff}.delete{color:#5d626b;background:#eff1f4}.empty{text-align:center;color:var(--muted);padding:24px}.pager{margin-top:11px;font-size:13px}.pager button{padding:5px 10px}footer{font-size:13px;margin:18px 4px;line-height:1.85}.guide{font-size:14px;margin-top:14px;color:var(--muted)}.guide summary{cursor:pointer;font-weight:550}.guide ol{padding-left:22px}.guide li{margin:8px 0}
 @media(max-width:680px){.wrap{padding:0 14px}.panel{padding:14px}.hero{gap:15px}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:10px;border:0}.card b{font-size:23px}.card span{font-size:12px}.privacy{font-size:12px}.search{width:100%}.bar{gap:5px}.actions{gap:6px}.file{padding:12px}main.wrap{padding-top:18px}}
+a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#113d68}.bar nav,.ends{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.bar nav a{color:#e0f0ff;font-size:13px;text-decoration:none}.bar nav a:hover{text-decoration:underline}
+.brand em{font-style:normal;color:#a7c9df;font-weight:450;font-size:14px;letter-spacing:.2px}
+.file .actions{gap:7px}.file button{padding:6px 12px;font-size:13px}
+.paste{color:#164e88;border-color:#a8c5df;background:#eef6ff}.file .controls{margin-top:12px}
+textarea{font:13px/1.5 ui-monospace,monospace;display:block;border:1px solid #a8c5df;border-radius:8px;padding:10px;resize:vertical;background:#fff;color:inherit;width:100%;min-height:95px;margin-top:9px;white-space:pre;overflow:auto;tab-size:8}
+textarea:focus-visible{outline:3px solid #81b4ef;outline-offset:1px}
+.note{font-size:13px;line-height:1.6;color:#345878;margin-top:12px}
+.preview{margin-top:10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;color:#366084;font-size:13px}
+.preview strong{display:inline-block;font-size:12px;font-weight:650;border-radius:4px;padding:1px 7px;background:#e3effe;color:#164e88}
+.demoLink{color:var(--blue);font-weight:600}
+#results{scroll-margin-top:12px}#results .row .step{min-width:0;overflow-wrap:anywhere}
+#nextRound{color:var(--blue);font-size:13px}.ends{font-size:12px;margin-top:18px;gap:10px 18px;justify-content:space-between}.ends a{white-space:nowrap}
+#date{max-width:min(38vw,290px)}.intro label{max-width:100%}
+@media(max-width:680px){.bar{padding-block:12px}.bar nav{gap:12px}.file button{padding:7px 10px}.file .actions{gap:6px}.bar .privacy{margin-right:auto}.brand em{font-size:12px}.privacy{width:auto}.ends{align-items:flex-start;flex-direction:column}textarea,select,.search{font-size:16px}.file select{font-size:13px}.guide{font-size:13px}.hero .actions{width:100%}.panel>.row{gap:10px}}
+dialog{width:min(92vw,580px);padding:22px;border:1px solid var(--line);border-radius:15px;box-shadow:0 20px 100px #1029382e;color:var(--ink);overflow:auto}dialog::backdrop{background:#10293866}dialog .guide{margin:6px 0 12px}dialog .row{margin-top:12px}dialog select{padding:5px 7px;font-size:13px}dialog label{font-size:13px}dialog .actions{justify-content:flex-end}
 </style></head>
 <body>
-<header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="16" height="19" rx="3" stroke="#89bfec"/><rect x="10" y="6" width="16" height="19" rx="3" fill="#112f44"/><path d="M14 12h8m-8 4h8m-8 4h5"/></svg>两版核对</div><div class="privacy"><span class="dot"></span>离线运行 · 数据仅在本机处理</div></div></div></header>
+<header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="16" height="19" rx="3" stroke="#89bfec"/><rect x="10" y="6" width="16" height="19" rx="3" fill="#112f44"/><path d="M14 12h8m-8 4h8m-8 4h5"/></svg>两版核对 <em>CSV DiffKit</em></div><nav><div class="privacy"><span class="dot"></span>表格仅在本机处理</div><a href="https://github.com/guoqingpi/CSV-DiffKit/releases/latest/download/CSV-DiffKit.html" target="_blank" rel="noreferrer">下载离线版 ↗</a><a href="https://github.com/guoqingpi/CSV-DiffKit" target="_blank" rel="noreferrer">GitHub ↗</a></nav></div></div></header>
 <main class="wrap">
-<div class="hero row"><div><h1>找出两份表格的差异</h1><p class="subtitle">按指定字段匹配记录，表格行列顺序可以不同。</p></div><div class="actions"><button id="sample">试用示例</button><button class="text" id="clear">清空</button></div></div>
+<div class="hero row"><div><h1>找出两份表格的差异</h1><p class="subtitle">从 Excel 或 WPS 复制带表头的区域，或选择文件。行列顺序可以不同。</p></div><div class="actions"><button id="sample" class="primary">试用示例</button><button class="text" id="share" title="只复制公开示例网址，不包含自己的表格">复制示例链接</button><button class="text" id="clear">清空</button></div></div>
+<div id="shareNote" class="note" role="status" hidden></div>
 <section class="panel" aria-label="选择两份数据"><div class="files" id="files"></div>
-<p class="guide">支持 CSV、TSV 和分号分隔的文本，每份不超过 10 MB。Excel 工作簿请先另存为 CSV。</p>
+<p class="guide">支持 CSV、TSV 和分号分隔文本，每份不超过 10 MiB。可一边选择文件、另一边粘贴表格。</p>
+<div class="preview" id="demoNote" hidden><strong>虚构示例</strong>查看代码 0001 在 4 月 2 日的两处变更，或点「待查」查看重复代码。<button class="text" id="own">换成我的表格</button></div>
+<p id="carry" role="status" class="note" hidden></p>
 <div id="error" class="hint error" role="alert" hidden></div>
 <div id="config" hidden>
-<div class="line"></div><div class="step"><h2>用哪些列匹配同一条记录？</h2><small>可多选。组合后应能唯一定位一行。</small></div><div id="keys" class="options"></div>
+<div class="line"></div><div class="step"><h2>用哪些列匹配同一条记录？</h2><small>可多选。组合后应能唯一定位一行。</small></div><div id="keys" class="options"></div><p class="note" id="keyNote" hidden>已选中全部共有列。任一值变化都会表现为记录增删。若要定位字段变更，请只选稳定的编号、日期等列。</p>
 <div class="row intro"><label>检查缺失的日期批次　<select id="date"></select></label><button id="run" class="primary">开始核对</button></div>
 <details class="settings"><summary>数值比较设置</summary><p class="guide">默认逐字比较。仅在下列选中字段中将 1.00 与 1 视作相同。匹配列始终保留原文，空值与 0 不等。</p><div id="numeric" class="options"></div></details>
 </div></section>
-<section id="results" class="panel" hidden><div class="row"><div class="step"><h2>核对结果</h2><small id="label"></small></div><button id="save">导出筛选明细</button></div>
+<section id="results" class="panel" hidden><div class="row"><div class="step"><h2>核对结果</h2><small id="label"></small></div><div class="actions"><button id="nextRound" hidden>新版作为下次原版</button><button id="save">导出筛选明细</button></div></div>
 <div id="cards" class="cards" aria-live="polite"></div><div id="warnings" class="hint" hidden></div>
 <div class="row toolbar"><div id="filters" class="actions"></div><input aria-label="搜索明细" id="search" class="search" type="search" placeholder="搜索代码、字段或内容"></div>
 <div class="scroll"><table><colgroup><col style="width:10%"><col style="width:21%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:7.5%"><col style="width:7.5%"></colgroup>
@@ -41,8 +65,17 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
 <li>日期按非空原文比较，仅检查两表之间整批出现或消失的日期。两份表都缺少的日期无法发现。换日历格式前请先统一日期写法。</li>
 <li>变更按记录计数，每个变化字段单列一条明细。新增和缺少的列单独提示。相同记录仅统计双方共有字段。</li>
 <li>导出包含当前筛选的全部明细，不受翻页影响。建议在表格软件中按文本导入，以保留前导零。使用完请清空或关闭页面。</li>
-</ol></details><p style="margin-top:16px;font-size:12px">CSV DiffKit v0.1.0 · MIT License · © 2026 guoqingpi</p></footer>
+</ol></details><p class="guide">工具不上传表格。在线页面由 GitHub Pages 提供，访问时 GitHub 会记录 IP 地址。敏感数据建议下载离线版，断网后打开。</p>
+<div class="ends"><span>CSV DiffKit v0.2.0 · MIT License · © 2026 guoqingpi</span><a href="https://github.com/guoqingpi/CSV-DiffKit/blob/main/README.en.md" target="_blank" rel="noreferrer">English guide &amp; CLI</a><a href="https://github.com/guoqingpi/CSV-DiffKit/issues/new?template=bug_report.md" target="_blank" rel="noreferrer">反馈问题（仅用虚构样例）↗</a></div></footer>
 </main>
+<dialog id="pasteDialog" aria-labelledby="pasteHeading">
+<h2 id="pasteHeading">粘贴表格</h2>
+<p class="guide">在 Excel 或 WPS 中连同表头一起复制，粘贴到下方。只读取粘贴的文本，核对前请确认编号和日期的显示格式。</p>
+<textarea id="clip" rows="7" aria-label="包含表头的表格文本" placeholder="在这里按 Ctrl + V 或 ⌘ + V" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" autofocus></textarea>
+<div class="row"><label>分隔符 <select id="clipSep"><option value="auto">自动</option><option value="tab">制表符</option><option value=",">逗号</option><option value=";">分号</option></select></label><small id="sizeInfo" role="status"></small></div>
+<div id="clipError" class="hint error" role="alert" hidden></div>
+<div class="row"><small>支持 ⌘ / Ctrl + Enter</small><div class="actions"><button id="cancelPaste">取消</button><button id="usePaste" class="primary">使用这份数据</button></div></div>
+</dialog>
 <script>/* Offline CSV reconciliation. No file, network or DOM access. */
 (function (root) {
   'use strict';
@@ -65,6 +98,9 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
         if (j !== -1) counts[j]++;
       }
     }
+    // Spreadsheet selections are tab-separated even when the headers and
+    // displayed amounts contain unquoted commas (e.g. "Qty, units" / 1,000).
+    if (counts[1]) return '\t';
     return separators[counts.indexOf(Math.max(...counts))];
   }
 
@@ -266,6 +302,10 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
   const slots = [];
   const names = {all:'全部', change:'变更', insert:'新增', delete:'删除', issue:'待查'};
   const pageSize = 40;
+  const maxBytes = 10 * 1024 * 1024;
+  let demo = false, carry = null, editing = null;
+  const clip = $('clip'), dialog = $('pasteDialog');
+  $('clipSep').options[1].value = '\t';
   let result, filter, matches = [], page = 0;
   function error(message = '') {
     $('error').textContent = message;
@@ -275,6 +315,8 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     result = null;
     matches = [];
     $('rows').replaceChildren();
+    $('cards').replaceChildren();
+    $('count').textContent = '';
     $('results').hidden = true;
     $('search').value = '';
     $('warnings').textContent = '';
@@ -290,7 +332,8 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     const input = s.source;
     book[i] = null;
     s.err = '';
-    s.title.textContent = input ? input.name : '选择文件或拖到这里';
+    s.enc.disabled = !!input?.paste;
+    s.title.textContent = input ? input.name : '拖入文件或粘贴表格';
     s.caption.textContent = i ? '需要核对的新版数据' : '作为基准的原始数据';
     if (input) {
       try {
@@ -307,11 +350,13 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
   }
   async function chooseFile(s, file) {
     if (!file) return;
+    if (demo) reset(false);
     const ticket = ++s.ticket;
+    if (s.source?.paste) s.enc.value = s.sep.value = 'auto';
     s.source = null;
     renderSlot(s.i);
-    if (file.size > 10*1024*1024 || /\.xlsx?$|\.xlsm$|\.ods$/i.test(file.name)) {
-      s.err = '请选择 10 MB 以内的 CSV 或 TSV 文本文件。';
+    if (file.size > maxBytes || /\.xlsx?$|\.xlsm$|\.ods$/i.test(file.name)) {
+      s.err = '请粘贴带表头的表格，或选择 10 MiB 以内的 CSV 或 TSV 文本文件。';
       return config();
     }
     try {
@@ -322,17 +367,77 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
       renderSlot(s.i);
     } catch(e) {
       if (ticket === s.ticket) {
-        s.title.textContent = '选择文件或拖到这里';
+        s.title.textContent = '拖入文件或粘贴表格';
         s.err = '无法读取本地文件，请重新选择。';
         config();
       }
     }
   }
+  function pasteInfo() {
+    $('clipError').textContent = '';
+    $('clipError').hidden = true;
+    $('usePaste').disabled = !clip.value;
+    $('sizeInfo').textContent = clip.value ? clip.value.length.toLocaleString() + ' 个字符' : '';
+  }
+  function openPaste(s) {
+    editing = s;
+    $('pasteHeading').textContent = '粘贴' + (s.i ? '新版' : '原版') + '表格';
+    clip.value = '';
+    $('clipSep').value = 'auto';
+    pasteInfo();
+    dialog.showModal();
+    clip.focus();
+  }
+  function clearPaste() {
+    clip.value = '';
+    editing = null;
+    pasteInfo();
+  }
+  function closePaste() {
+    dialog.close();
+    clearPaste();
+  }
+  function submitPaste() {
+    if (!editing || !clip.value) return;
+    const target = editing;
+    const sep = $('clipSep').value;
+    let bytes;
+    // Prepare locally before replacing a known-good table, even in demo mode.
+    try {
+      if (clip.value.length > maxBytes ||
+          (bytes = new TextEncoder().encode(clip.value)).byteLength > maxBytes)
+        throw new Error('粘贴文本超过 10 MiB，请分批处理。');
+      const t = DiffKit.parse(clip.value, sep);
+      if (!t.rows.length) throw new Error('只读到表头。请至少再复制一行数据。');
+    } catch (e) {
+      $('clipError').textContent = e.message.slice(0, 260);
+      $('clipError').hidden = false;
+      return;
+    }
+    closePaste();
+    if (demo) reset(false);
+    target.ticket++;
+    target.enc.value = 'utf-8';
+    target.sep.value = sep;
+    target.source = {name: '粘贴的表格', bytes, paste:true};
+    renderSlot(target.i);
+  }
+  clip.oninput = pasteInfo;
+  clip.onkeydown = e => {
+    if (!e.isComposing && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+      e.preventDefault();
+      submitPaste();
+    }
+  };
+  dialog.oncancel = clearPaste;
+  on('usePaste', submitPaste);
+  on('cancelPaste', closePaste);
+
   function makeSlot(i) {
     const node = el('div', null, 'file');
     const label = i ? '新版' : '原版';
-    node.innerHTML = '<div class="row"><strong><span class="letter"></span><span></span></strong><button>选择文件</button><input type="file" accept=".csv,.tsv,.txt" hidden></div>' +
-      '<p class="filename"></p><div class="light"></div><div class="row">' +
+    node.innerHTML = '<div class="row"><strong><span class="letter"></span><span></span></strong><div class="actions"><button>选择文件</button><button class="paste">粘贴表格</button></div><input type="file" accept=".csv,.tsv,.txt" hidden></div>' +
+      '<p class="filename"></p><div class="light" role="status"></div><div class="row controls">' +
       '<label>编码 <select><option value="auto">自动</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030 / GBK</option><option value="utf-16le">UTF-16 LE</option></select></label>' +
       '<label>分隔符 <select><option value="auto">自动</option><option value=",">逗号</option><option value="tab">制表符</option><option value=";">分号</option></select></label></div>';
     const [enc,sep] = node.querySelectorAll('select');
@@ -344,6 +449,9 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     node.querySelector('strong span:last-child').textContent = label;
     btn.setAttribute('aria-label','选择'+label+'文件');
     btn.onclick = () => pick.click();
+    const paste = node.querySelector('.paste');
+    paste.setAttribute('aria-label', '粘贴'+label+'表格');
+    paste.onclick = () => openPaste(s);
     pick.onchange = () => { chooseFile(s, pick.files[0]); pick.value = ''; };
     enc.onchange = sep.onchange = () => renderSlot(i);
     node.ondragover = e => {e.preventDefault(); node.classList.add('over');};
@@ -368,6 +476,7 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
   function sync() {
     const keys = checked('keys');
     $('run').disabled = !keys.length;
+    $('keyNote').hidden = !keys.length || keys.length !== $('keys').childElementCount;
     for (const c of $('numeric').querySelectorAll('input')) {
       c.disabled = keys.includes(c.value);
       if (c.disabled) c.checked = false;
@@ -380,15 +489,27 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     $('keys').replaceChildren();
     $('numeric').replaceChildren();
     error(slots.map(s => s.err).filter(Boolean).join(' '));
+    $('carry').hidden = !carry;
+    $('carry').textContent = carry ? '上一次的新版已移至原版，请在 B 栏提供下一版表格。' : '';
     if (!book.every(Boolean)) return;
     const common = book[0].headers.filter(h => book[1].headers.includes(h));
-    if (!common.length) return error('表头没有同名列，请核对两边的编码、分隔符和列名。');
+    const reuse = carry && common.length === carry.common.length && common.every(h => carry.common.includes(h));
+    if (carry) {
+      $('carry').textContent = reuse ? '共有列未变，已沿用上次的匹配列、日期和数值设置。请核实后再开始。' :
+        '两表共有列已变化，已清除上次的核对设置。请重新选择。';
+    }
+    if (!common.length) {
+      carry = null;
+      return error('表头没有同名列，请核对两边的编码、分隔符和列名。');
+    }
     for (const h of common) {
-      tick('keys',h,sample && ['日期','代码'].includes(h));
-      tick('numeric',h,sample && ['数量','金额'].includes(h));
+      tick('keys',h,reuse ? carry.keys.includes(h) : sample && ['日期','代码'].includes(h));
+      tick('numeric',h,reuse ? carry.numeric.includes(h) : sample && ['数量','金额'].includes(h));
       $('date').append(new Option(h,h));
     }
     if (sample) $('date').value = '日期';
+    if (reuse) $('date').value = carry.date;
+    carry = null;
     sync();
     $('config').hidden = false;
   }
@@ -422,6 +543,7 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
       $('filters').append(b);
     }
     $('results').hidden = false;
+    $('nextRound').hidden = demo;
     filter = 'all';
     apply();
   }
@@ -454,7 +576,31 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     $('next').disabled = start+pageSize >= matches.length;
     $('count').textContent = (matches.length ? (start+1)+'–'+Math.min(start+pageSize,matches.length)+' / ' : '')+matches.length+' 条明细';
   }
+  function nextRound() {
+    if (!result || demo) return;
+    const [a, b] = slots;
+    carry = {
+      common: book[0].headers.filter(h => book[1].headers.includes(h)),
+      keys: checked('keys'), numeric: checked('numeric'), date: $('date').value
+    };
+    for (const s of slots) { s.ticket++; s.pick.value = ''; }
+    a.source = b.source;
+    a.enc.value = b.enc.value;
+    a.sep.value = b.sep.value;
+    b.source = null;
+    b.enc.value = b.sep.value = 'auto';
+    renderSlot(1);
+    renderSlot(0);
+    b.pick.parentElement.querySelector('.paste').focus();
+  }
   function reset(sample) {
+    demo = sample;
+    $('shareNote').hidden = true;
+    carry = null;
+    $('demoNote').hidden = !demo;
+    $('sample').textContent = demo ? '重置示例' : '试用示例';
+    if (dialog.open) closePaste();
+    $('config').querySelector('details').open = false;
     for (const s of slots) {
       s.ticket++;
       s.enc.value = s.sep.value = 'auto';
@@ -469,6 +615,20 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
   on('run',run);
   on('sample',()=>reset(true));
   on('clear',()=>reset(false));
+  on('own',()=>{reset(false);slots[0].pick.parentElement.querySelector('.paste').focus();});
+  on('nextRound',nextRound);
+  on('share',async () => {
+    // A constant URL prevents sharing local rows, filters or private URL parameters.
+    const url = 'https://guoqingpi.github.io/CSV-DiffKit/#demo';
+    const note = $('shareNote');
+    try {
+      await navigator.clipboard.writeText(url);
+      note.textContent = '已复制公开示例链接，仅含虚构库存示例。';
+    } catch {
+      note.textContent = '请手动复制公开示例链接 ' + url;
+    }
+    note.hidden = false;
+  });
   on('prev',()=>{page--;render();});
   on('next',()=>{page++;render();});
   on('save',()=>{
@@ -481,7 +641,7 @@ button,select,input{font:inherit;color:inherit}button,select{background:white;bo
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   });
-  makeSlot(0); makeSlot(1); reset(false);
+  makeSlot(0); makeSlot(1); reset(location.hash === '#demo');
 })();
 </script>
 </body><!--

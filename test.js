@@ -195,3 +195,20 @@ test('the row limit is checked while parsing', () => {
   const api = require('./core.js');
   assert.throws(() => api.parse('id\n'+'a\n'.repeat(100001)), /10 万/);
 });
+
+test('spreadsheet tabs take priority over commas in column titles and amounts', () => {
+  const t = parse('编号\t金额(元,含税)\n0001\t1,000.00\n');
+  assert.equal(t.sep, '\t');
+  assert.deepEqual(t.headers, ['编号', '金额(元,含税)']);
+  assert.deepEqual(t.rows[0].values, ['0001', '1,000.00']);
+});
+
+test('spreadsheet selections keep the final empty cell and literal spaces', () => {
+  const t = parse('编号\t说明\t备注\r\n001\t"两行\n内容"\t\r\n002\t 前后 \t');
+  assert.deepEqual(t.rows.map(r => r.values), [['001', '两行\n内容', ''], ['002', ' 前后 ', '']]);
+});
+
+test('a tab inside a quoted CSV column name does not change the delimiter', () => {
+  assert.equal(parse('id,"name\talias"\n1,x').sep, ',');
+  assert.deepEqual(parse('id,name\talias\n1,x', ',').headers, ['id','name\talias']);
+});
