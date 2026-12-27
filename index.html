@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>两版核对 · CSV 离线工具</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#162d3c;--muted:#536b78;--line:#dae3e7;--blue:#195ca4;--sky:#eef5fd;--amber:#96530c;--base:#f4f7fa}
+body{margin:0;color:var(--ink);background:var(--base);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#112f44;color:white}
+.wrap{max-width:1140px;padding:0 24px;margin:auto}.bar,.row,.actions,.cards,.files,.options{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.row{justify-content:space-between}.bar{min-height:62px;padding:10px 0}.brand{display:flex;font-size:17px;align-items:center;gap:10px;font-weight:650}.brand svg{width:26px;height:26px}.privacy{color:#d2e6f3;font-size:13px}.dot{background:#8ae6c6;display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:2px}
+main.wrap{padding-top:32px;padding-bottom:36px}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1px}h2{font-size:17px}.subtitle,.light,small,footer{color:var(--muted)}.subtitle{margin-top:4px}.hero{margin-bottom:22px}.panel{border:1px solid var(--line);border-radius:14px;background:white;margin-top:16px;padding:20px;box-shadow:0 2px 5px #0f293b04}
+button,select,input{font:inherit;color:inherit}button,select{background:white;border:1px solid #c8d5de;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}button{font-weight:550}button:hover:enabled{background:var(--sky);color:var(--blue);border-color:#93b2dc}button:disabled{opacity:.5;cursor:default}.primary,.primary:hover:enabled{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover:enabled{background:#124a88}.text{color:var(--blue);background:none;border:0;padding:6px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #81b4ef;outline-offset:3px}
+.files{align-items:stretch}.file{flex:1 1 300px;min-width:0;padding:16px 18px;border:1.5px dashed #b7cbd9;border-radius:12px;background:#f9fbfd}.file.over{border-color:var(--blue);background:var(--sky)}.file strong{font-size:14px}.letter{display:inline-block;vertical-align:1px;background:var(--sky);color:var(--blue);padding:0 7px;margin-right:9px;border-radius:5px;font-size:13px}.filename{font-size:17px;font-weight:600;margin:10px 0 4px;overflow-wrap:anywhere}.file .light{font-size:13px}.file select{padding:4px 7px;font-size:12px;background:#fff}.file label{font-size:12px;color:var(--muted)}.file .row:last-child{margin-top:8px}
+.step{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.intro{margin-top:16px;font-size:14px}.options{margin-top:9px;gap:8px}.option{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border:1px solid var(--line);border-radius:7px;cursor:pointer;overflow-wrap:anywhere;font-size:14px;max-width:100%}.option:has(input:checked){background:var(--sky);border-color:#a9c9ee;color:#134b8b}input[type=checkbox]{accent-color:var(--blue);margin:0}.line{height:1px;background:var(--line);margin:17px 0}.settings{margin-top:12px}.settings summary{cursor:pointer;color:var(--blue);font-size:14px}select{max-width:100%}.hint{padding:11px 14px;background:#fff7e9;border-left:3px solid #d79e4a;margin-top:14px;color:#734716;border-radius:4px;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}.error{color:#9e3026;background:#fff2f1;border-color:#d37862}.cards{gap:0;margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:#f9fbfc}.card{padding:12px 18px;border-right:1px solid var(--line)}.card:last-child{border:0}.card b{display:block;font-size:27px;line-height:1.35}.card span{font-size:13px;color:var(--muted)}.card.key b{color:var(--blue)}.card.warn b{color:var(--amber)}#filters{gap:5px}#filters button{font-weight:500;border-color:transparent;padding:5px 10px;font-size:13px}#filters [aria-pressed=true]{background:var(--sky);color:var(--blue);font-weight:bold}.toolbar{margin:18px 0 10px}.search{border:1px solid #c8d5de;border-radius:7px;padding:7px 10px;font-size:14px;width:200px;max-width:100%}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed;font-size:13px}th{text-align:left;background:#f2f6f9;color:#526876;font-size:12px}td,th{padding:11px 10px;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}td{border-top:1px solid #e8eef1}td:nth-last-child(-n+2){text-align:right;font-family:monospace}th:nth-last-child(-n+2){text-align:right}tr:hover td{background:#f8fbfe}.pill{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9eff5;color:#385674;font-size:12px}.change{color:var(--blue);background:var(--sky)}.issue{color:#814a0b;background:#fff1dc}.insert{color:#685199;background:#f2edff}.delete{color:#5d626b;background:#eff1f4}.empty{text-align:center;color:var(--muted);padding:24px}.pager{margin-top:11px;font-size:13px}.pager button{padding:5px 10px}footer{font-size:13px;margin:18px 4px;line-height:1.85}.guide{font-size:14px;margin-top:14px;color:var(--muted)}.guide summary{cursor:pointer;font-weight:550}.guide ol{padding-left:22px}.guide li{margin:8px 0}
+@media(max-width:680px){.wrap{padding:0 14px}.panel{padding:14px}.hero{gap:15px}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:10px;border:0}.card b{font-size:23px}.card span{font-size:12px}.privacy{font-size:12px}.search{width:100%}.bar{gap:5px}.actions{gap:6px}.file{padding:12px}main.wrap{padding-top:18px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="16" height="19" rx="3" stroke="#89bfec"/><rect x="10" y="6" width="16" height="19" rx="3" fill="#112f44"/><path d="M14 12h8m-8 4h8m-8 4h5"/></svg>两版核对</div><div class="privacy"><span class="dot"></span>离线运行 · 数据仅在本机处理</div></div></div></header>
+<main class="wrap">
+<div class="hero row"><div><h1>找出两份表格的差异</h1><p class="subtitle">按指定字段匹配记录，表格行列顺序可以不同。</p></div><div class="actions"><button id="sample">试用示例</button><button class="text" id="clear">清空</button></div></div>
+<section class="panel" aria-label="选择两份数据"><div class="files" id="files"></div>
+<p class="guide">支持 CSV、TSV 和分号分隔的文本，每份不超过 10 MB。Excel 工作簿请先另存为 CSV。</p>
+<div id="error" class="hint error" role="alert" hidden></div>
+<div id="config" hidden>
+<div class="line"></div><div class="step"><h2>用哪些列匹配同一条记录？</h2><small>可多选。组合后应能唯一定位一行。</small></div><div id="keys" class="options"></div>
+<div class="row intro"><label>检查缺失的日期批次　<select id="date"></select></label><button id="run" class="primary">开始核对</button></div>
+<details class="settings"><summary>数值比较设置</summary><p class="guide">默认逐字比较。仅在下列选中字段中将 1.00 与 1 视作相同。匹配列始终保留原文，空值与 0 不等。</p><div id="numeric" class="options"></div></details>
+</div></section>
+<section id="results" class="panel" hidden><div class="row"><div class="step"><h2>核对结果</h2><small id="label"></small></div><button id="save">导出筛选明细</button></div>
+<div id="cards" class="cards" aria-live="polite"></div><div id="warnings" class="hint" hidden></div>
+<div class="row toolbar"><div id="filters" class="actions"></div><input aria-label="搜索明细" id="search" class="search" type="search" placeholder="搜索代码、字段或内容"></div>
+<div class="scroll"><table><colgroup><col style="width:10%"><col style="width:21%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:7.5%"><col style="width:7.5%"></colgroup>
+<thead><tr><th>类型</th><th>匹配值</th><th>字段 / 原因</th><th>原版</th><th>新版</th><th>原行</th><th>新行</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden></div></div>
+<div class="row pager"><span id="count" class="light"></span><div class="actions"><button id="prev">上一页</button><button id="next">下一页</button></div></div></section>
+<footer><details class="guide"><summary>核对口径与使用提示</summary><ol>
+<li>第一行作为表头。建议选择代码和日期等稳定字段进行匹配。分隔符由表头自动识别，也可手选。代码 001 与 1 默认不同。</li>
+<li>重复的匹配值会让两侧对应记录全部进入“待查”。缺少匹配值或指定日期的记录也列入待查。请先处理待查行，再判断增删。</li>
+<li>日期按非空原文比较，仅检查两表之间整批出现或消失的日期。两份表都缺少的日期无法发现。换日历格式前请先统一日期写法。</li>
+<li>变更按记录计数，每个变化字段单列一条明细。新增和缺少的列单独提示。相同记录仅统计双方共有字段。</li>
+<li>导出包含当前筛选的全部明细，不受翻页影响。建议在表格软件中按文本导入，以保留前导零。使用完请清空或关闭页面。</li>
+</ol></details><p style="margin-top:16px;font-size:12px">CSV DiffKit v0.1.0 · MIT License · © 2026 guoqingpi</p></footer>
+</main>
+<script>/* Offline CSV reconciliation. No file, network or DOM access. */
+(function (root) {
+  'use strict';
+
+  const separators = [',', '\t', ';'];
+  const blank = value => value.trim() === '';
+
+  // Check the first nonempty logical record, ignoring punctuation inside quotes.
+  function detect(text) {
+    const counts = [0, 0, 0];
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '"') {
+        if (quoted && text[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (!quoted) {
+        if (ch === '\r' || ch === '\n') break;
+        const j = separators.indexOf(ch);
+        if (j !== -1) counts[j]++;
+      }
+    }
+    return separators[counts.indexOf(Math.max(...counts))];
+  }
+
+  function parse(text, sep = 'auto') {
+    if (typeof text !== 'string') throw new Error('请输入 CSV 文本。');
+    text = text.replace(/^\uFEFF/, '');
+    if (text.includes('\0')) throw new Error('文件含空字符，请检查编码，或另存为 UTF-8 CSV。');
+    if (sep === 'auto') sep = detect(text.replace(/^[\r\n]+/, ''));
+    if (!separators.includes(sep)) throw new Error('分隔符只支持逗号、制表符或分号。');
+    let headers, line = 1, start = 1;
+    let values = [], field = '', quoted = false, closed = false;
+    const rows = [];
+
+    function finishField() {
+      if (values.length >= 500) throw new Error('单份文件最多支持 500 列，请拆分后核对。');
+      values.push(field);
+      field = '';
+      closed = false;
+    }
+    function finishRow() {
+      // Ignore truly empty lines only. A quoted empty value is still a record.
+      if (!values.length && !field && !closed) return;
+      finishField();
+      if (!headers) {
+        const seen = new Set();
+        headers = values.map((v, i) => {
+          const title = v.trim();
+          if (!title) throw new Error(`第 ${start} 行第 ${i + 1} 列的标题为空。`);
+          if (seen.has(title)) throw new Error(`第 ${start} 行的列标题重复：${title}。`);
+          seen.add(title);
+          return title;
+        });
+      } else {
+        if (values.length !== headers.length) {
+          throw new Error(`第 ${start} 行有 ${values.length} 列，表头有 ${headers.length} 列。请检查分隔符和引号。`);
+        }
+        if (rows.length >= 100000 || (rows.length + 1) * headers.length > 1000000)
+          throw new Error('单份文件最多支持 10 万行、100 万个数据单元格，请拆分后核对。');
+        rows.push({ line: start, values });
+      }
+      values = [];
+    }
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === '\r' || ch === '\n') {
+        const eol = ch === '\r' && text[i + 1] === '\n' ? '\r\n' : ch;
+        i += eol.length - 1;
+        if (quoted) field += eol;
+        else finishRow();
+        line++;
+        if (!quoted) start = line;
+      } else if (quoted) {
+        if (ch !== '"') field += ch;
+        else if (text[i + 1] === '"') { field += '"'; i++; }
+        else { quoted = false; closed = true; }
+      } else if (ch === sep) finishField();
+      else if (closed) throw new Error(`第 ${line} 行的结束引号后应为分隔符或换行。`);
+      else if (ch === '"') {
+        if (field) throw new Error(`第 ${line} 行的字段中出现未转义的引号。`);
+        quoted = true;
+      } else field += ch;
+    }
+    if (quoted) throw new Error(`第 ${start} 行开始的引号未闭合。`);
+    finishRow();
+    if (!headers) throw new Error('文件为空，找不到表头。');
+    return { headers, rows, sep };
+  }
+
+  // Never round large integers or decimals through a floating-point conversion.
+  function decimal(value) {
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) return value;
+    const [integer, fraction = ''] = value.replace(/^[+-]/, '').split('.');
+    const whole = integer.replace(/^0+/, '') || '0';
+    const part = fraction.replace(/0+$/, '');
+    const sign = value.startsWith('-') && (whole !== '0' || part) ? '-' : '';
+    return sign + whole + (part ? '.' + part : '');
+  }
+
+  function compare(a, b, { keys, numeric = [], date = '' } = {}) {
+    if (!Array.isArray(keys) || !keys.length) throw new Error('请至少选择一个匹配键。');
+    if (new Set(keys).size !== keys.length) throw new Error('匹配键中有重复列。');
+    const positions = [a, b].map(t => new Map(t.headers.map((name, i) => [name, i])));
+    const [left, right] = positions;
+    for (const name of [...keys, ...numeric, ...(date ? [date] : [])]) {
+      if (!left.has(name) || !right.has(name)) throw new Error(`两份文件必须都包含列「${name}」。`);
+    }
+    const numberFields = new Set(numeric);
+    const fields = a.headers.filter(name => right.has(name) && !keys.includes(name));
+    const result = {
+      added: b.headers.filter(name => !left.has(name)),
+      removed: a.headers.filter(name => !right.has(name)),
+      missingDates: [], newDates: [],
+      same: 0, changed: 0, inserted: 0, deleted: 0, issues: 0, events: []
+    };
+    // Cap the expanded result, especially when a large composite key is repeated.
+    let displaySize = 0;
+    function addEvent(event) {
+      displaySize += event.key.length + event.before.length + event.after.length + event.field.length;
+      if (result.events.length >= 100000 || displaySize > 20000000)
+        throw new Error('生成的差异明细过大，请按匹配字段将文件拆分后重试。');
+      result.events.push(event);
+    }
+    const dates = [new Set(), new Set()];
+    const groups = new Map();
+    for (const [side, table] of [a, b].entries()) {
+      const pos = positions[side];
+      for (const row of table.rows) {
+        const parts = keys.map(name => row.values[pos.get(name)]);
+        // A structured key prevents delimiter collisions and keeps leading zeros.
+        const id = JSON.stringify(parts);
+        if (!groups.has(id)) groups.set(id, [[], []]);
+        groups.get(id)[side].push(row);
+        if (date) {
+          const value = row.values[pos.get(date)];
+          if (!blank(value)) dates[side].add(value);
+        }
+      }
+    }
+    result.missingDates = [...dates[0]].filter(d => !dates[1].has(d));
+    result.newDates = [...dates[1]].filter(d => !dates[0].has(d));
+    const summary = (table, row) => table.headers.map((h, i) => h + '：' + row.values[i]).join(' ｜ ');
+    for (const [id, sides] of groups) {
+      const parts = JSON.parse(id);
+      const key = parts.length === 1 && !blank(parts[0]) ? parts[0] : id;
+      const [oldRows, newRows] = sides;
+      const [oldRow] = oldRows, [newRow] = newRows;
+      const empty = keys.filter((name, i) => blank(parts[i]));
+      const noDate = (row, side) => date && blank(row.values[positions[side].get(date)]);
+      if (empty.length || sides.some((rows, side) => rows.length > 1 || (rows.length && noDate(rows[0], side)))) {
+        // A bad key on one side makes the entire group ambiguous on both sides.
+        for (const [side, rows] of sides.entries()) {
+          for (const row of rows) {
+            const problems = [];
+            if (empty.length) problems.push('匹配键为空（' + empty.join('、') + '）');
+            if (noDate(row, side) && !empty.includes(date)) problems.push('日期为空（' + date + '）');
+            if (rows.length > 1) problems.push('匹配键重复');
+            if (!problems.length) problems.push(sides[1 - side].length > 1 ? '另一份文件的匹配键重复' : '另一份文件的日期为空');
+            result.issues++;
+            addEvent({
+              kind: 'issue', key, field: problems.join('，'),
+              before: side ? '' : summary(a, row), after: side ? summary(b, row) : '',
+              left: side ? null : row.line, right: side ? row.line : null
+            });
+          }
+        }
+      } else if (!oldRow || !newRow) {
+        result[oldRow ? 'deleted' : 'inserted']++;
+        addEvent({
+          kind: oldRow ? 'delete' : 'insert', key, field: '整行',
+          before: oldRow ? summary(a, oldRow) : '', after: newRow ? summary(b, newRow) : '',
+          left: oldRow ? oldRow.line : null, right: newRow ? newRow.line : null
+        });
+      } else {
+        let changed = false;
+        for (const field of fields) {
+          const before = oldRow.values[left.get(field)], after = newRow.values[right.get(field)];
+          if (before === after || (numberFields.has(field) && decimal(before) === decimal(after))) continue;
+          changed = true;
+          addEvent({ kind: 'change', key, field, before, after, left: oldRow.line, right: newRow.line });
+        }
+        result[changed ? 'changed' : 'same']++;
+      }
+    }
+    return result;
+  }
+
+  function exportCsv(events) {
+    const labels = { change: '变更', insert: '新增', delete: '删除', issue: '异常' };
+    function quote(value) {
+      const s = String(value ?? '');
+      const unsafe = /^[\s\u0000-\u001f\u200b]*[=+@\-＝＋＠－]|^[\t\r\n]/u.test(s);
+      return '"' + (unsafe ? "'" : '') + s.replace(/"/g, '""') + '"';
+    }
+    const lines = [['类型', '匹配键', '字段', '旧值', '新值', '旧表行号', '新表行号'].map(quote).join(',')];
+    for (const e of events) {
+      lines.push([labels[e.kind], e.key, e.field, e.before, e.after, e.left, e.right].map(quote).join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  const api = Object.freeze({ parse, compare, exportCsv });
+  root.DiffKit = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(globalThis);
+</script>
+<script>const SAMPLES = ["日期,代码,品类,数量,金额\n2026-04-01,0001,文具,12,120.00\n2026-04-02,0001,文具,8,80\n2026-04-02,0002,纸张,20,160\n2026-04-02,0003,胶带,15,90\n2026-04-03,0001,文具,10,100\n2026-04-03,0002,纸张,8,64\n","日期,代码,品类,数量,金额\n2026-04-02,0002,纸张,20,160\n2026-04-02,0001,文具,9,90\n2026-04-02,0003,胶带,15,90\n2026-04-02,0003,胶带,16,96\n2026-04-03,0001,文具,10,100.00\n2026-04-03,0004,墨水,3,36\n2026-04-04,0001,文具,6,60\n"];</script>
+<script>'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, text, cls) => {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  const on = (id, fn) => { $(id).onclick = fn; };
+  const book = [null, null];
+  const slots = [];
+  const names = {all:'全部', change:'变更', insert:'新增', delete:'删除', issue:'待查'};
+  const pageSize = 40;
+  let result, filter, matches = [], page = 0;
+  function error(message = '') {
+    $('error').textContent = message;
+    $('error').hidden = !message;
+  }
+  function invalidate() {
+    result = null;
+    matches = [];
+    $('rows').replaceChildren();
+    $('results').hidden = true;
+    $('search').value = '';
+    $('warnings').textContent = '';
+    $('label').textContent = '';
+    error();
+  }
+  function decode(bytes, encoding) {
+    if (encoding !== 'auto') return new TextDecoder(encoding, {fatal:true}).decode(bytes);
+    try { return decode(bytes, 'utf-8'); } catch { return decode(bytes, 'gb18030'); }
+  }
+  function renderSlot(i) {
+    const s = slots[i];
+    const input = s.source;
+    book[i] = null;
+    s.err = '';
+    s.title.textContent = input ? input.name : '选择文件或拖到这里';
+    s.caption.textContent = i ? '需要核对的新版数据' : '作为基准的原始数据';
+    if (input) {
+      try {
+        const text = decode(input.bytes, s.enc.value);
+        const table = DiffKit.parse(text, s.sep.value);
+        book[i] = table;
+        s.caption.textContent = table.rows.length.toLocaleString() + ' 行 · ' + table.headers.length + ' 列';
+      } catch(e) {
+        s.caption.textContent = '未能读取，请核对格式';
+        s.err = (i ? '新版' : '原版') + '文件读取失败，请检查编码和分隔符。' + e.message;
+      }
+    }
+    config();
+  }
+  async function chooseFile(s, file) {
+    if (!file) return;
+    const ticket = ++s.ticket;
+    s.source = null;
+    renderSlot(s.i);
+    if (file.size > 10*1024*1024 || /\.xlsx?$|\.xlsm$|\.ods$/i.test(file.name)) {
+      s.err = '请选择 10 MB 以内的 CSV 或 TSV 文本文件。';
+      return config();
+    }
+    try {
+      s.title.textContent = '正在读取…';
+      const bytes = await file.arrayBuffer();
+      if (ticket !== s.ticket) return;
+      s.source = {name: file.name, bytes};
+      renderSlot(s.i);
+    } catch(e) {
+      if (ticket === s.ticket) {
+        s.title.textContent = '选择文件或拖到这里';
+        s.err = '无法读取本地文件，请重新选择。';
+        config();
+      }
+    }
+  }
+  function makeSlot(i) {
+    const node = el('div', null, 'file');
+    const label = i ? '新版' : '原版';
+    node.innerHTML = '<div class="row"><strong><span class="letter"></span><span></span></strong><button>选择文件</button><input type="file" accept=".csv,.tsv,.txt" hidden></div>' +
+      '<p class="filename"></p><div class="light"></div><div class="row">' +
+      '<label>编码 <select><option value="auto">自动</option><option value="utf-8">UTF-8</option><option value="gb18030">GB18030 / GBK</option><option value="utf-16le">UTF-16 LE</option></select></label>' +
+      '<label>分隔符 <select><option value="auto">自动</option><option value=",">逗号</option><option value="tab">制表符</option><option value=";">分号</option></select></label></div>';
+    const [enc,sep] = node.querySelectorAll('select');
+    sep.options[2].value = '\t';
+    const pick = node.querySelector('input');
+    const btn = node.querySelector('button');
+    const s = {i, ticket:0, enc, sep, pick, source:null, err:'', title:node.querySelector('.filename'), caption:node.querySelector('.light')};
+    node.querySelector('.letter').textContent = i ? 'B' : 'A';
+    node.querySelector('strong span:last-child').textContent = label;
+    btn.setAttribute('aria-label','选择'+label+'文件');
+    btn.onclick = () => pick.click();
+    pick.onchange = () => { chooseFile(s, pick.files[0]); pick.value = ''; };
+    enc.onchange = sep.onchange = () => renderSlot(i);
+    node.ondragover = e => {e.preventDefault(); node.classList.add('over');};
+    node.ondragleave = () => node.classList.remove('over');
+    node.ondrop = e => { e.preventDefault(); node.classList.remove('over'); chooseFile(s,e.dataTransfer.files[0]); };
+    slots.push(s);
+    $('files').append(node);
+  }
+  function checked(id) {
+    return Array.from($(id).querySelectorAll('input:checked')).map(n => n.value);
+  }
+  function tick(group, title, selected) {
+    const l = el('label',null,'option');
+    const c = el('input');
+    c.type = 'checkbox';
+    c.value = title;
+    c.checked = selected;
+    c.onchange = () => {invalidate(); if (group === 'keys') sync();};
+    l.append(c,document.createTextNode(title));
+    $(group).append(l);
+  }
+  function sync() {
+    const keys = checked('keys');
+    $('run').disabled = !keys.length;
+    for (const c of $('numeric').querySelectorAll('input')) {
+      c.disabled = keys.includes(c.value);
+      if (c.disabled) c.checked = false;
+    }
+  }
+  function config(sample = false) {
+    invalidate();
+    $('config').hidden = true;
+    $('date').replaceChildren(new Option('不检查', ''));
+    $('keys').replaceChildren();
+    $('numeric').replaceChildren();
+    error(slots.map(s => s.err).filter(Boolean).join(' '));
+    if (!book.every(Boolean)) return;
+    const common = book[0].headers.filter(h => book[1].headers.includes(h));
+    if (!common.length) return error('表头没有同名列，请核对两边的编码、分隔符和列名。');
+    for (const h of common) {
+      tick('keys',h,sample && ['日期','代码'].includes(h));
+      tick('numeric',h,sample && ['数量','金额'].includes(h));
+      $('date').append(new Option(h,h));
+    }
+    if (sample) $('date').value = '日期';
+    sync();
+    $('config').hidden = false;
+  }
+  function run() {
+    invalidate();
+    const keys = checked('keys');
+    try {
+      result = DiffKit.compare(...book, {keys,numeric:checked('numeric'),date:$('date').value});
+    } catch(e) {return error(e.message);}
+    const r = result;
+    $('label').textContent = '匹配列 · ' + keys.join(' + ');
+    $('cards').replaceChildren();
+    for (const [name,n,cls] of [['字段有变化',r.changed,'key'],['新增记录',r.inserted,''],['删除记录',r.deleted,''],['相同记录',r.same,''],['待查行数',r.issues,'warn']]) {
+      const card = el('div',null,'card '+cls);
+      card.append(el('b',n.toLocaleString()),el('span',name));
+      $('cards').append(card);
+    }
+    const info = [];
+    for (const [t,list] of [['新版缺少的日期',r.missingDates],['新版新增的日期',r.newDates],['新版缺少的列',r.removed],['新版新增的列',r.added]]) {
+      if (list.length) info.push(t+'（'+list.length+'）　'+list.join('、'));
+    }
+    if (r.issues) info.push('有 '+r.issues+' 行未计入增删和变更，请先查看“待查”明细。');
+    if (r.removed.length || r.added.length) info.push('仅按两边共有字段统计相同和变更的记录。');
+    $('warnings').textContent = info.join('\n');
+    $('warnings').hidden = !info.length;
+    $('filters').replaceChildren();
+    for (const [id,label] of Object.entries(names)) {
+      const b = el('button',label);
+      b.dataset.id = id;
+      b.onclick = () => {filter = id; apply();};
+      $('filters').append(b);
+    }
+    $('results').hidden = false;
+    filter = 'all';
+    apply();
+  }
+  function apply() {
+    if (!result) return;
+    const q = $('search').value.toLowerCase().trim();
+    for (const b of $('filters').children) b.setAttribute('aria-pressed',String(b.dataset.id === filter));
+    matches = result.events.filter(e => (filter === 'all'||e.kind === filter) &&
+      (!q || [e.key,e.field,e.before,e.after,e.left,e.right].some(v=>String(v??'').toLowerCase().includes(q))));
+    page = 0;
+    render();
+  }
+  function render() {
+    $('rows').replaceChildren();
+    const start = page*pageSize;
+    for (const e of matches.slice(start,start+pageSize)) {
+      const tr = el('tr');
+      const type = el('td');
+      type.append(el('span',names[e.kind],'pill '+e.kind));
+      tr.append(type);
+      for (const v of [e.key,e.field,e.before,e.after,e.left,e.right]) {
+        tr.append(el('td',v === '' && e.kind === 'change' ? '〈空值〉' : (v ?? '—')));
+      }
+      $('rows').append(tr);
+    }
+    $('empty').hidden = matches.length > 0;
+    $('empty').textContent = result.events.length ? '当前筛选没有匹配明细' : '没有记录差异，请同时查看上方列和日期提示。';
+    $('save').disabled = matches.length === 0;
+    $('prev').disabled = page === 0;
+    $('next').disabled = start+pageSize >= matches.length;
+    $('count').textContent = (matches.length ? (start+1)+'–'+Math.min(start+pageSize,matches.length)+' / ' : '')+matches.length+' 条明细';
+  }
+  function reset(sample) {
+    for (const s of slots) {
+      s.ticket++;
+      s.enc.value = s.sep.value = 'auto';
+      s.pick.value = '';
+      s.source = sample ? {name:['示例 · 原版.csv','示例 · 新版.csv'][s.i],bytes:new TextEncoder().encode(SAMPLES[s.i])} : null;
+      renderSlot(s.i);
+    }
+    if (sample) {config(true);run();}
+  }
+  $('search').oninput = apply;
+  $('date').onchange = invalidate;
+  on('run',run);
+  on('sample',()=>reset(true));
+  on('clear',()=>reset(false));
+  on('prev',()=>{page--;render();});
+  on('next',()=>{page++;render();});
+  on('save',()=>{
+    const blob = new Blob([DiffKit.exportCsv(matches)], {type:'text/csv;charset=utf-8'});
+    const a = el('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '核对明细-'+filter+'.csv';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+  });
+  makeSlot(0); makeSlot(1); reset(false);
+})();
+</script>
+</body><!--
+MIT License
+
+Copyright (c) 2026 guoqingpi
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+</html>

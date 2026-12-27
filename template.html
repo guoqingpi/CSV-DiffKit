@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'; connect-src 'none'">
+<title>两版核对 · CSV 离线工具</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#162d3c;--muted:#536b78;--line:#dae3e7;--blue:#195ca4;--sky:#eef5fd;--amber:#96530c;--base:#f4f7fa}
+body{margin:0;color:var(--ink);background:var(--base);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#112f44;color:white}
+.wrap{max-width:1140px;padding:0 24px;margin:auto}.bar,.row,.actions,.cards,.files,.options{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bar,.row{justify-content:space-between}.bar{min-height:62px;padding:10px 0}.brand{display:flex;font-size:17px;align-items:center;gap:10px;font-weight:650}.brand svg{width:26px;height:26px}.privacy{color:#d2e6f3;font-size:13px}.dot{background:#8ae6c6;display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:2px}
+main.wrap{padding-top:32px;padding-bottom:36px}h1,h2,p{margin:0}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-1px}h2{font-size:17px}.subtitle,.light,small,footer{color:var(--muted)}.subtitle{margin-top:4px}.hero{margin-bottom:22px}.panel{border:1px solid var(--line);border-radius:14px;background:white;margin-top:16px;padding:20px;box-shadow:0 2px 5px #0f293b04}
+button,select,input{font:inherit;color:inherit}button,select{background:white;border:1px solid #c8d5de;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}button{font-weight:550}button:hover:enabled{background:var(--sky);color:var(--blue);border-color:#93b2dc}button:disabled{opacity:.5;cursor:default}.primary,.primary:hover:enabled{background:var(--blue);color:white;border-color:var(--blue)}.primary:hover:enabled{background:#124a88}.text{color:var(--blue);background:none;border:0;padding:6px}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #81b4ef;outline-offset:3px}
+.files{align-items:stretch}.file{flex:1 1 300px;min-width:0;padding:16px 18px;border:1.5px dashed #b7cbd9;border-radius:12px;background:#f9fbfd}.file.over{border-color:var(--blue);background:var(--sky)}.file strong{font-size:14px}.letter{display:inline-block;vertical-align:1px;background:var(--sky);color:var(--blue);padding:0 7px;margin-right:9px;border-radius:5px;font-size:13px}.filename{font-size:17px;font-weight:600;margin:10px 0 4px;overflow-wrap:anywhere}.file .light{font-size:13px}.file select{padding:4px 7px;font-size:12px;background:#fff}.file label{font-size:12px;color:var(--muted)}.file .row:last-child{margin-top:8px}
+.step{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.intro{margin-top:16px;font-size:14px}.options{margin-top:9px;gap:8px}.option{display:inline-flex;gap:6px;align-items:center;padding:5px 11px;border:1px solid var(--line);border-radius:7px;cursor:pointer;overflow-wrap:anywhere;font-size:14px;max-width:100%}.option:has(input:checked){background:var(--sky);border-color:#a9c9ee;color:#134b8b}input[type=checkbox]{accent-color:var(--blue);margin:0}.line{height:1px;background:var(--line);margin:17px 0}.settings{margin-top:12px}.settings summary{cursor:pointer;color:var(--blue);font-size:14px}select{max-width:100%}.hint{padding:11px 14px;background:#fff7e9;border-left:3px solid #d79e4a;margin-top:14px;color:#734716;border-radius:4px;white-space:pre-line;overflow-wrap:anywhere;font-size:14px}.error{color:#9e3026;background:#fff2f1;border-color:#d37862}.cards{gap:0;margin-top:14px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;background:#f9fbfc}.card{padding:12px 18px;border-right:1px solid var(--line)}.card:last-child{border:0}.card b{display:block;font-size:27px;line-height:1.35}.card span{font-size:13px;color:var(--muted)}.card.key b{color:var(--blue)}.card.warn b{color:var(--amber)}#filters{gap:5px}#filters button{font-weight:500;border-color:transparent;padding:5px 10px;font-size:13px}#filters [aria-pressed=true]{background:var(--sky);color:var(--blue);font-weight:bold}.toolbar{margin:18px 0 10px}.search{border:1px solid #c8d5de;border-radius:7px;padding:7px 10px;font-size:14px;width:200px;max-width:100%}
+.scroll{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;min-width:720px;border-collapse:collapse;table-layout:fixed;font-size:13px}th{text-align:left;background:#f2f6f9;color:#526876;font-size:12px}td,th{padding:11px 10px;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}td{border-top:1px solid #e8eef1}td:nth-last-child(-n+2){text-align:right;font-family:monospace}th:nth-last-child(-n+2){text-align:right}tr:hover td{background:#f8fbfe}.pill{display:inline-block;padding:2px 7px;border-radius:5px;background:#e9eff5;color:#385674;font-size:12px}.change{color:var(--blue);background:var(--sky)}.issue{color:#814a0b;background:#fff1dc}.insert{color:#685199;background:#f2edff}.delete{color:#5d626b;background:#eff1f4}.empty{text-align:center;color:var(--muted);padding:24px}.pager{margin-top:11px;font-size:13px}.pager button{padding:5px 10px}footer{font-size:13px;margin:18px 4px;line-height:1.85}.guide{font-size:14px;margin-top:14px;color:var(--muted)}.guide summary{cursor:pointer;font-weight:550}.guide ol{padding-left:22px}.guide li{margin:8px 0}
+@media(max-width:680px){.wrap{padding:0 14px}.panel{padding:14px}.hero{gap:15px}.cards{grid-template-columns:repeat(3,1fr)}.card{padding:10px;border:0}.card b{font-size:23px}.card span{font-size:12px}.privacy{font-size:12px}.search{width:100%}.bar{gap:5px}.actions{gap:6px}.file{padding:12px}main.wrap{padding-top:18px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="bar"><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="16" height="19" rx="3" stroke="#89bfec"/><rect x="10" y="6" width="16" height="19" rx="3" fill="#112f44"/><path d="M14 12h8m-8 4h8m-8 4h5"/></svg>两版核对</div><div class="privacy"><span class="dot"></span>离线运行 · 数据仅在本机处理</div></div></div></header>
+<main class="wrap">
+<div class="hero row"><div><h1>找出两份表格的差异</h1><p class="subtitle">按指定字段匹配记录，表格行列顺序可以不同。</p></div><div class="actions"><button id="sample">试用示例</button><button class="text" id="clear">清空</button></div></div>
+<section class="panel" aria-label="选择两份数据"><div class="files" id="files"></div>
+<p class="guide">支持 CSV、TSV 和分号分隔的文本，每份不超过 10 MB。Excel 工作簿请先另存为 CSV。</p>
+<div id="error" class="hint error" role="alert" hidden></div>
+<div id="config" hidden>
+<div class="line"></div><div class="step"><h2>用哪些列匹配同一条记录？</h2><small>可多选。组合后应能唯一定位一行。</small></div><div id="keys" class="options"></div>
+<div class="row intro"><label>检查缺失的日期批次　<select id="date"></select></label><button id="run" class="primary">开始核对</button></div>
+<details class="settings"><summary>数值比较设置</summary><p class="guide">默认逐字比较。仅在下列选中字段中将 1.00 与 1 视作相同。匹配列始终保留原文，空值与 0 不等。</p><div id="numeric" class="options"></div></details>
+</div></section>
+<section id="results" class="panel" hidden><div class="row"><div class="step"><h2>核对结果</h2><small id="label"></small></div><button id="save">导出筛选明细</button></div>
+<div id="cards" class="cards" aria-live="polite"></div><div id="warnings" class="hint" hidden></div>
+<div class="row toolbar"><div id="filters" class="actions"></div><input aria-label="搜索明细" id="search" class="search" type="search" placeholder="搜索代码、字段或内容"></div>
+<div class="scroll"><table><colgroup><col style="width:10%"><col style="width:21%"><col style="width:16%"><col style="width:19%"><col style="width:19%"><col style="width:7.5%"><col style="width:7.5%"></colgroup>
+<thead><tr><th>类型</th><th>匹配值</th><th>字段 / 原因</th><th>原版</th><th>新版</th><th>原行</th><th>新行</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden></div></div>
+<div class="row pager"><span id="count" class="light"></span><div class="actions"><button id="prev">上一页</button><button id="next">下一页</button></div></div></section>
+<footer><details class="guide"><summary>核对口径与使用提示</summary><ol>
+<li>第一行作为表头。建议选择代码和日期等稳定字段进行匹配。分隔符由表头自动识别，也可手选。代码 001 与 1 默认不同。</li>
+<li>重复的匹配值会让两侧对应记录全部进入“待查”。缺少匹配值或指定日期的记录也列入待查。请先处理待查行，再判断增删。</li>
+<li>日期按非空原文比较，仅检查两表之间整批出现或消失的日期。两份表都缺少的日期无法发现。换日历格式前请先统一日期写法。</li>
+<li>变更按记录计数，每个变化字段单列一条明细。新增和缺少的列单独提示。相同记录仅统计双方共有字段。</li>
+<li>导出包含当前筛选的全部明细，不受翻页影响。建议在表格软件中按文本导入，以保留前导零。使用完请清空或关闭页面。</li>
+</ol></details><p style="margin-top:16px;font-size:12px">CSV DiffKit v0.1.0 · MIT License · © 2026 guoqingpi</p></footer>
+</main>
+<script>/*CORE*/</script>
+<script>/*EXAMPLES*/</script>
+<script>/*APP*/</script>
+</body></html>
